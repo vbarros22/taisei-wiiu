@@ -179,6 +179,10 @@ void wiiu_init(void) {
 		}
 	}
 
+	/* Compiled shaders live next to the game, not in gx2gl's shared folder:
+	 * under Aroma every app reports the same title ID. */
+	GX2GL_SetShaderCacheDirectory("fs:/vol/external01/wiiu/apps/taisei/shadercache");
+
 	/* Test switch (env.txt): compile every shader, keep none on the SD. */
 	if(env_get("WIIU_NO_SHADER_CACHE", 0)) {
 		GX2GL_SetShaderCacheDirectory(NULL);
