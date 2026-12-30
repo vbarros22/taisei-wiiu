@@ -54,7 +54,7 @@ the download has everything, there is nothing else to buy or copy.
 | TV and GamePad | ✅ | the TV picture is mirrored to the GamePad |
 | Resolution | ⚠️ | menus and HUD at the TV's resolution; stages render at 720p and are scaled up, because the GPU can't fill them at 1080p and 60 fps |
 | Compressed (BC) textures | ✅ | loaded as the GPU's own format: less memory and faster loading |
-| Shader cache on the SD card | ✅ | the first run compiles shaders, later runs load them (`sd:/wiiu/gx2gl/shadercache/`) |
+| Shader cache on the SD card | ✅ | the first run compiles shaders, later runs load them (`sd:/wiiu/apps/taisei/shadercache/`) |
 | Texture size | ⚠️ | at most 2048 px, 3D materials 1024 or 512 px, to fit in the Wii U's memory |
 | Music and sound effects | ✅ | |
 | Speed | ⚠️ | playable, but not full speed: the picture updates 20 to 30 times a second, and very busy patterns slow the game itself down |
