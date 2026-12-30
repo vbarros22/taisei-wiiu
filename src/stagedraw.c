@@ -693,6 +693,13 @@ static bool boss_distortion_rule(Framebuffer *fb) {
 		return false;
 	}
 
+#ifdef __WIIU__
+	// Test switch (env.txt): skip the zoom/darkening effect around bosses.
+	if(env_get("WIIU_NO_BOSS_ZOOM", 0)) {
+		return false;
+	}
+#endif
+
 	r_state_push();
 	r_blend(BLEND_NONE);
 	r_disable(RCAP_DEPTH_TEST);

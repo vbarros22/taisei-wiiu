@@ -28,8 +28,11 @@ vec3 sampleZoom(vec3 ca) {
 		result = texture(tex, texCoordRaw).rgb;
 	} else {
 		z = 4 * z * z * z;
-		z = tanh(z);
-		z = sqrt(z);
+		// tanh(z) for z >= 0, written so it can't overflow into NaN
+		// (exp(2z) does on some compilers once z gets large).
+		vec3 e = exp(-2.0 * min(z, vec3(16.0)));
+		z = (1.0 - e) / (1.0 + e);
+		z = sqrt(max(z, vec3(0.0)));
 
 		vec2 posR = distort(pos, z.r) + blur_orig;
 		vec2 posG = distort(pos, z.g) + blur_orig;
@@ -60,5 +63,8 @@ void main(void) {
 	fragColor.a = 1.0;
 
 	vec2 pos = (texCoordRaw - fix_orig) * vec2(1, ratio);
-	fragColor *= pow(color, vec4(3.0 * max(0.0, rad - length(pos))));
+	// pow() with a zero exponent or base is undefined in GLSL; keep both
+	// strictly positive so every GPU computes the same darkening.
+	vec4 e = vec4(3.0 * max(0.0, rad - length(pos)));
+	fragColor *= exp2(e * log2(max(color, vec4(1.0 / 1024.0))));
 }
