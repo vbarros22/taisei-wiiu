@@ -60,6 +60,20 @@ the download has everything, there is nothing else to buy or copy.
 | Speed | ⚠️ | playable, but not full speed: the picture updates 20 to 30 times a second, and very busy patterns slow the game itself down |
 | 3D backgrounds | ✅ | drawn at half resolution by default (Options → Video → Background quality), which keeps most scenes at 30 fps; raise it if you prefer sharper backgrounds |
 
+### Settings that make it faster
+
+All in **Options → Video**. The Wii U GPU is the bottleneck, so these trade picture quality for speed:
+
+| Setting | Wii U default | What it does |
+|---|---|---|
+| Skip frames | 0 | **½ is recommended.** The game itself keeps running at 60 steps a second and the picture updates 30 times a second. With 0, busy scenes slow the whole game down. |
+| Background rendering quality | 50% | The setting with the biggest effect. Measured cost of the 3D background per frame: ~13 ms at 100%, ~5 ms at 50%, ~2 ms at 10%. Lower is blurrier. |
+| Draw background | on | Off is the fastest option: the 3D background is replaced by black. |
+| Anti-aliasing | fxaa | None skips one full-screen pass. Small gain, slightly jaggier edges. |
+| Particle effects | full | Minimal draws fewer particles, which helps in busy patterns. |
+| Postprocessing effects | full | Minimal or fast skip some full-screen effects. |
+| Overall rendering quality | 100% | Lowering it makes bullets and text blurry. Not recommended. |
+
 ### Controls and system
 
 | | Status | Notes |
