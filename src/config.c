@@ -540,6 +540,13 @@ void config_reset(void) {
 	#undef CONFIGDEF_FLOAT
 	#undef CONFIGDEF_STRING
 
+#ifdef __WIIU__
+	// The 3D backgrounds are pixel-bound on the Wii U GPU: half resolution
+	// keeps busy scenes near 30 fps and still looks fine on the TV.
+	// Only a default: a value saved in the config file still wins.
+	config_set_float(CONFIG_BG_QUALITY, 0.5);
+#endif
+
 	config_set_version_latest();
 	config_load_file("res/config.default", LOG_INFO);
 }

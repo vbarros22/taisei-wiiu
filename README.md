@@ -58,6 +58,7 @@ the download has everything, there is nothing else to buy or copy.
 | Texture size | ⚠️ | at most 2048 px, 3D materials 1024 or 512 px, to fit in the Wii U's memory |
 | Music and sound effects | ✅ | |
 | Speed | ⚠️ | playable, but not full speed: the picture updates 20 to 30 times a second, and very busy patterns slow the game itself down |
+| 3D backgrounds | ✅ | drawn at half resolution by default (Options → Video → Background quality), which keeps most scenes at 30 fps; raise it if you prefer sharper backgrounds |
 
 ### Controls and system
 
