@@ -91,7 +91,39 @@ cleanup:
 	return num_loaded;
 }
 
+#ifdef __WIIU__
+/* SDL's built-in Wii Remote mappings leave bomb (left trigger) and
+ * special (right trigger) unbound, so Taisei can't use them. These
+ * replace them (same GUID and CRC):
+ *   Wii Remote + Nunchuk: stick moves, A shot, Z focus, B bomb,
+ *     C special, 1 skip/back, - back, + pause.
+ *   Wii Remote held sideways: D-pad moves, 2 shot, B focus, 1 bomb,
+ *     A special, - back/skip, + pause.
+ * SDL button numbers: A 0, B 1, Z 2, C 3, 1 6, 2 7, + 10, - 11,
+ * D-pad 12-15. A storage/gamecontrollerdb.txt still overrides these. */
+static const char *const wiiu_wiimote_mappings[] = {
+	"00000000576969204e756e6368756b00,Wii Remote + Nunchuk,crc:e1bc,"
+	"a:b0,b:b6,x:b2,y:b7,lefttrigger:b1,righttrigger:b3,"
+	"back:b11,start:b10,dpleft:b12,dpup:b13,dpright:b14,dpdown:b15,"
+	"leftx:a0,lefty:a1,",
+	"000000005769692052656d6f74650000,Wii Remote,crc:691d,"
+	"a:b7,x:b1,lefttrigger:b6,righttrigger:b0,"
+	"back:b11,start:b10,dpdown:b12,dpleft:b13,dpright:b15,dpup:b14,",
+};
+
+static void gamepad_load_wiiu_mappings(void) {
+	for(uint i = 0; i < ARRAY_SIZE(wiiu_wiimote_mappings); ++i) {
+		if(SDL_GameControllerAddMapping(wiiu_wiimote_mappings[i]) < 0) {
+			log_sdl_error(LOG_WARN, "SDL_GameControllerAddMapping");
+		}
+	}
+}
+#endif
+
 static void gamepad_load_all_mappings(void) {
+#ifdef __WIIU__
+	gamepad_load_wiiu_mappings();
+#endif
 	gamepad_load_mappings("res/gamecontrollerdb.txt", true);
 	gamepad_load_mappings("storage/gamecontrollerdb.txt", false);
 }
@@ -756,6 +788,10 @@ static bool gamepad_event_handler(SDL_Event *event, void *arg) {
 		case SDL_CONTROLLERDEVICEADDED:
 		case SDL_CONTROLLERDEVICEREMOVED:
 		case SDL_CONTROLLERDEVICEREMAPPED:
+			log_info("Controller %s: %i",
+				event->type == SDL_CONTROLLERDEVICEADDED ? "added" :
+				event->type == SDL_CONTROLLERDEVICEREMOVED ? "removed" : "remapped",
+				event->cdevice.which);
 			gamepad.update_needed = true;
 		return true;
 	}
