@@ -95,10 +95,10 @@ cleanup:
 /* SDL's built-in Wii Remote mappings leave bomb (left trigger) and
  * special (right trigger) unbound, so Taisei can't use them. These
  * replace them (same GUID and CRC):
- *   Wii Remote + Nunchuk: stick moves, A shot, Z focus, B bomb,
- *     C special, 1 skip/back, - back, + pause.
- *   Wii Remote held sideways: D-pad moves, 2 shot, B focus, 1 bomb,
- *     A special, - back/skip, + pause.
+ *   Wii Remote + Nunchuk: stick moves, A shot/confirm, Z focus,
+ *     B bomb/back, C special, 1 skip/back, - back, + pause.
+ *   Wii Remote held sideways: D-pad moves, 2 shot/confirm, B focus,
+ *     1 bomb/back, A special, - back/skip, + pause.
  * SDL button numbers: A 0, B 1, Z 2, C 3, 1 6, 2 7, + 10, - 11,
  * D-pad 12-15. A storage/gamecontrollerdb.txt still overrides these. */
 static const char *const wiiu_wiimote_mappings[] = {
@@ -110,6 +110,17 @@ static const char *const wiiu_wiimote_mappings[] = {
 	"a:b7,x:b1,lefttrigger:b6,righttrigger:b0,"
 	"back:b11,start:b10,dpdown:b12,dpleft:b13,dpright:b15,dpup:b14,",
 };
+
+/* True while handling input from a Wii Remote. Its bomb button also goes
+ * back in menus (B with the Nunchuk, 1 held sideways), the Nintendo
+ * way, like the keyboard's bomb key already does. */
+static bool wiiu_input_from_wiimote;
+
+static void wiiu_note_input_device(SDL_JoystickID instance) {
+	SDL_GameController *c = SDL_GameControllerFromInstanceID(instance);
+	const char *name = c ? SDL_GameControllerName(c) : NULL;
+	wiiu_input_from_wiimote = name && strstr(name, "Wii Remote");
+}
 
 static void gamepad_load_wiiu_mappings(void) {
 	for(uint i = 0; i < ARRAY_SIZE(wiiu_wiimote_mappings); ++i) {
@@ -726,6 +737,12 @@ static void gamepad_button(GamepadButton button, int state, bool is_repeat) {
 			}
 		}
 
+#ifdef __WIIU__
+		if(key == KEY_BOMB && !is_repeat && wiiu_input_from_wiimote) {
+			events_emit(TE_MENU_ABORT, 0, indev, NULL);
+		}
+#endif
+
 		if(key >= 0 && !is_repeat) {
 			events_emit(TE_GAME_KEY_DOWN, key, indev, NULL);
 		}
@@ -766,6 +783,9 @@ static bool gamepad_event_handler(SDL_Event *event, void *arg) {
 	switch(event->type) {
 		case SDL_CONTROLLERAXISMOTION:
 			if(INSTANCE_IS_VALID(event->caxis.which)) {
+#ifdef __WIIU__
+				wiiu_note_input_device(event->caxis.which);
+#endif
 				GamepadAxis axis = gamepad_axis_from_sdl_axis(event->caxis.axis);
 
 				if(axis != GAMEPAD_AXIS_INVALID) {
@@ -777,6 +797,9 @@ static bool gamepad_event_handler(SDL_Event *event, void *arg) {
 		case SDL_CONTROLLERBUTTONDOWN:
 		case SDL_CONTROLLERBUTTONUP:
 			if(INSTANCE_IS_VALID(event->cbutton.which)) {
+#ifdef __WIIU__
+				wiiu_note_input_device(event->cbutton.which);
+#endif
 				GamepadButton btn = gamepad_button_from_sdl_button(event->cbutton.button);
 
 				if(btn != GAMEPAD_BUTTON_INVALID) {
