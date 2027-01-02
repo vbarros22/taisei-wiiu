@@ -42,6 +42,12 @@ static struct {
 	int active_dev_num;
 	bool initialized;
 	bool update_needed;
+#ifdef __WIIU__
+	// A Wii Remote that just changed extension (Nunchuk in or out) can't be
+	// opened for a moment after SDL reports it, so try again shortly.
+	hrtime_t open_retry_at;
+	int open_retries;
+#endif
 } gamepad;
 
 #define DEVNUM(dev) dynarray_indexof(&gamepad.devices, (dev))
@@ -220,6 +226,13 @@ static bool gamepad_update_device_list(void) {
 		if(dev->controller == NULL) {
 			log_sdl_error(LOG_WARN, "SDL_GameControllerOpen");
 			--gamepad.devices.num_elements;
+#ifdef __WIIU__
+			if(gamepad.open_retries < 20) {
+				++gamepad.open_retries;
+				gamepad.open_retry_at = time_get() + HRTIME_RESOLUTION / 4;
+				log_info("Will try to open it again (attempt %i)", gamepad.open_retries);
+			}
+#endif
 			continue;
 		}
 
@@ -816,10 +829,19 @@ static bool gamepad_event_handler(SDL_Event *event, void *arg) {
 				event->type == SDL_CONTROLLERDEVICEREMOVED ? "removed" : "remapped",
 				event->cdevice.which);
 			gamepad.update_needed = true;
+#ifdef __WIIU__
+			gamepad.open_retries = 0;
+#endif
 		return true;
 	}
 
 	if(event->type == MAKE_TAISEI_EVENT(TE_FRAME)) {
+#ifdef __WIIU__
+		if(gamepad.open_retry_at && time_get() >= gamepad.open_retry_at) {
+			gamepad.open_retry_at = 0;
+			gamepad.update_needed = true;
+		}
+#endif
 		if(gamepad.update_needed) {
 			gamepad_update_devices();
 		}
